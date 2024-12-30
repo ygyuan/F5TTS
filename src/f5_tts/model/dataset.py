@@ -5,9 +5,6 @@ from importlib.resources import files
 import torch
 import torch.nn.functional as F
 import torchaudio
-if 'soundfile' in torchaudio.list_audio_backends():
-    torchaudio.set_audio_backend('soundfile')
-
 from datasets import Dataset as Dataset_
 from datasets import load_from_disk
 from torch import nn
@@ -130,15 +127,22 @@ class CustomDataset(Dataset):
         return len(self.data)
 
     def __getitem__(self, index):
-        row = self.data[index]
-        audio_path = row["audio_path"]
-        text = row["text"]
-        duration = row["duration"]
+        while True:
+            row = self.data[index]
+            audio_path = row["audio_path"]
+            text = row["text"]
+            duration = row["duration"]
+
+            # filter by given length
+            if 0.3 <= duration <= 30:
+                break  # valid
+
+            index = (index + 1) % len(self.data)
 
         if self.preprocessed_mel:
             mel_spec = torch.tensor(row["mel_spec"])
-
         else:
+
             try:
                 audio, source_sample_rate = torchaudio.load(audio_path)
             except Exception as e:
@@ -154,18 +158,17 @@ class CustomDataset(Dataset):
                 resampler = torchaudio.transforms.Resample(source_sample_rate, self.target_sample_rate)
                 audio = resampler(audio)
 
+            # to mel spectrogram
             mel_spec = self.mel_spectrogram(audio)
-            mel_spec = mel_spec.squeeze(0)  # '1 d t -> d t')
+            mel_spec = mel_spec.squeeze(0)  # '1 d t -> d t'
 
-        return dict(
-            mel_spec=mel_spec,
-            text=text,
-        )
+        return {
+            "mel_spec": mel_spec,
+            "text": text,
+        }
 
 
 # Dynamic Batch Sampler
-
-
 class DynamicBatchSampler(Sampler[list[int]]):
     """Extension of Sampler that will do the following:
     1.  Change the batch size (essentially number of sequences)

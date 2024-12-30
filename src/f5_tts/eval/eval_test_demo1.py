@@ -6,6 +6,8 @@ import os
 sys.path.append(os.getcwd())
 
 import multiprocessing as mp
+import torch
+torch.multiprocessing.set_start_method("spawn")
 from importlib.resources import files
 
 import numpy as np

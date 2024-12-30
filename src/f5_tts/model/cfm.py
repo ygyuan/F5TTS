@@ -6,12 +6,12 @@ nt - text sequence
 nw - raw wave length
 d - dimension
 """
+
 from __future__ import annotations
 
 from random import random
 from typing import Callable
 
-import time
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -97,8 +97,7 @@ class CFM(nn.Module):
         t_inter=0.1,
         edit_mask=None,
     ):
-        # T1 = time.time()
-        # self.eval()
+        self.eval()
         # raw wave
 
         if cond.ndim == 2:
@@ -111,7 +110,7 @@ class CFM(nn.Module):
         batch, cond_seq_len, device = *cond.shape[:2], cond.device
         if not exists(lens):
             lens = torch.full((batch,), cond_seq_len, device=device, dtype=torch.long)
-        # T2 = time.time()
+
         # text
 
         if isinstance(text, list):
@@ -124,6 +123,7 @@ class CFM(nn.Module):
         if exists(text):
             text_lens = (text != -1).sum(dim=-1)
             lens = torch.maximum(text_lens, lens)  # make sure lengths are at least those of the text characters
+
         # duration
 
         cond_mask = lens_to_mask(lens)
@@ -152,7 +152,6 @@ class CFM(nn.Module):
             mask = lens_to_mask(duration)
         else:  # save memory and speed up, as single inference need no mask currently
             mask = None
-        # T4 = time.time()
 
         # test for no ref audio
         if no_ref_audio:
@@ -194,7 +193,7 @@ class CFM(nn.Module):
             y0 = (1 - t_start) * y0 + t_start * test_cond
             steps = int(steps * (1 - t_start))
 
-        t = torch.linspace(t_start, 1, steps, device=self.device, dtype=step_cond.dtype)
+        t = torch.linspace(t_start, 1, steps + 1, device=self.device, dtype=step_cond.dtype)
         if sway_sampling_coef is not None:
             t = t + sway_sampling_coef * (torch.cos(torch.pi / 2 * t) - 1 + t)
 
@@ -204,13 +203,10 @@ class CFM(nn.Module):
         out = sampled
         out = torch.where(cond_mask, cond, out)
 
-        # T5 = time.time()
         if exists(vocoder):
             out = out.permute(0, 2, 1)
             out = vocoder(out)
 
-        # T6 = time.time()
-        # print(" init: ", T2-T1, " text&&duration ", T4-T2, " odeint: ", T5-T4, " vocoder: ", T6-T5)
         return out, trajectory
 
     def forward(

@@ -2,13 +2,11 @@ import math
 import os
 import random
 import string
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 import torchaudio
-if 'soundfile' in torchaudio.list_audio_backends():
-    torchaudio.set_audio_backend('soundfile')
-
 from tqdm import tqdm
 
 from f5_tts.eval.ecapa_tdnn import ECAPA_TDNN_SMALL
@@ -18,8 +16,6 @@ from f5_tts.model.utils import convert_char_to_pinyin
 
 from resemblyzer import VoiceEncoder, preprocess_wav
 from scipy import spatial
-
-
 
 # seedtts testset metainfo: utt, prompt_text, prompt_wav, gt_text, gt_wav
 def get_seedtts_testset_metainfo(metalst):
@@ -58,7 +54,6 @@ def get_pangbai_metainfo(metalst, exp_name):
             prompt_wav = os.path.join(os.path.dirname(metalst), prompt_wav)
         metainfo.append((utt, prompt_text, prompt_wav, gt_text, gt_wav))
     return metainfo
-
 
 # librispeech test-clean metainfo: gen_utt, ref_txt, ref_wav, gen_txt, gen_wav
 def get_librispeech_test_clean_metainfo(metalst, librispeech_test_clean_path):
@@ -267,6 +262,7 @@ def get_seed_tts_test(metalst, gen_wav_dir, gpus):
 
     return test_set
 
+
 def get_pangbai_test(metalst, gen_wav_dir, gpus):
     f = open(metalst)
     lines = f.readlines()
@@ -381,7 +377,7 @@ def run_asr_wer(args):
     from zhon.hanzi import punctuation
 
     punctuation_all = punctuation + string.punctuation
-    wers = []
+    wer_results = []
 
     from jiwer import compute_measures
 
@@ -396,8 +392,8 @@ def run_asr_wer(args):
             for segment in segments:
                 hypo = hypo + " " + segment.text
 
-        # raw_truth = truth
-        # raw_hypo = hypo
+        raw_truth = truth
+        raw_hypo = hypo
 
         for x in punctuation_all:
             truth = truth.replace(x, "")
@@ -415,20 +411,29 @@ def run_asr_wer(args):
 
         measures = compute_measures(truth, hypo)
         wer = measures["wer"]
-        # print(truth, hypo, wer)
+
         # ref_list = truth.split(" ")
         # subs = measures["substitutions"] / len(ref_list)
         # dele = measures["deletions"] / len(ref_list)
         # inse = measures["insertions"] / len(ref_list)
 
-        wers.append(wer)
+        wer_results.append(
+            {
+                "wav": Path(gen_wav).stem,
+                "truth": raw_truth,
+                "hypo": raw_hypo,
+                "wer": wer,
+            }
+        )
 
-    return wers
+    return wer_results
 
 def run_asr_wer_detail(args):
     rank, lang, test_set, ckpt_dir = args
+
     if lang == "zh":
         import zhconv
+
         torch.cuda.set_device(rank)
     elif lang == "en":
         os.environ["CUDA_VISIBLE_DEVICES"] = str(rank)
@@ -442,10 +447,7 @@ def run_asr_wer_detail(args):
     from zhon.hanzi import punctuation
 
     punctuation_all = punctuation + string.punctuation
-    wers = []
-    subs = []
-    dele = []
-    inse = []
+    wer_results = []
 
     from jiwer import compute_measures
 
@@ -460,8 +462,8 @@ def run_asr_wer_detail(args):
             for segment in segments:
                 hypo = hypo + " " + segment.text
 
-        # raw_truth = truth
-        # raw_hypo = hypo
+        raw_truth = truth
+        raw_hypo = hypo
 
         for x in punctuation_all:
             truth = truth.replace(x, "")
@@ -479,15 +481,26 @@ def run_asr_wer_detail(args):
 
         measures = compute_measures(truth, hypo)
         wer = measures["wer"]
-        if wer > 0.1:
-            print("{}\t{:.2f}\t{}\t{}".format(gen_wav, wer*100, truth, hypo))
 
-        wers.append(wer)
-        ref_list = truth.split(" ")
-        subs.append(measures["substitutions"] / len(ref_list))
-        dele.append(measures["deletions"] / len(ref_list))
-        inse.append(measures["insertions"] / len(ref_list))
-    return wers, subs, dele, inse
+        ref_list = measures['truth'][0]
+        subs = measures["substitutions"] / len(ref_list)
+        dele = measures["deletions"] / len(ref_list)
+        inse = measures["insertions"] / len(ref_list)
+
+        wer_results.append(
+            {
+                "wav": Path(gen_wav).stem,
+                "truth": raw_truth,
+                "hypo": raw_hypo,
+                "wer": wer,
+                "inse": inse,
+                "dele": dele,
+                "subs": subs,
+            }
+        )
+
+    return wer_results
+
 
 # SIM Evaluation
 
@@ -505,7 +518,7 @@ def run_sim(args):
         model = model.cuda(device)
     model.eval()
 
-    sim_list = []
+    sims = []
     for wav1, wav2, truth in tqdm(test_set):
         wav1, sr1 = torchaudio.load(wav1)
         wav2, sr2 = torchaudio.load(wav2)
@@ -524,9 +537,9 @@ def run_sim(args):
 
         sim = F.cosine_similarity(emb1, emb2)[0].item()
         # print(f"VSim score between two audios: {sim:.4f} (-1.0, 1.0).")
-        sim_list.append(sim)
+        sims.append(sim)
 
-    return sim_list
+    return sims
 
 # SECS Evaluation
 def run_secs(args):

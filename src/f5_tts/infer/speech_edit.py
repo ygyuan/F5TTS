@@ -1,5 +1,7 @@
 import os
 
+os.environ["PYTOCH_ENABLE_MPS_FALLBACK"] = "1"  # for MPS device compatibility
+
 import torch
 import torch.nn.functional as F
 import torchaudio
@@ -84,9 +86,9 @@ if not os.path.exists(output_dir):
     os.makedirs(output_dir)
 
 # Vocoder model
-local = True
+local = False
 if mel_spec_type == "vocos":
-    vocoder_local_path = "../checkpoints/vocos-mel-24khz"
+    vocoder_local_path = "../checkpoints/charactr/vocos-mel-24khz"
 elif mel_spec_type == "bigvgan":
     vocoder_local_path = "../checkpoints/bigvgan_v2_24khz_100band_256x"
 vocoder = load_vocoder(vocoder_name=mel_spec_type, is_local=local, local_path=vocoder_local_path)
@@ -179,13 +181,13 @@ with torch.inference_mode():
     generated = generated[:, ref_audio_len:, :]
     gen_mel_spec = generated.permute(0, 2, 1)
     if mel_spec_type == "vocos":
-        generated_wave = vocoder.decode(gen_mel_spec)
+        generated_wave = vocoder.decode(gen_mel_spec).cpu()
     elif mel_spec_type == "bigvgan":
-        generated_wave = vocoder(gen_mel_spec)
+        generated_wave = vocoder(gen_mel_spec).squeeze(0).cpu()
 
     if rms < target_rms:
         generated_wave = generated_wave * rms / target_rms
 
     save_spectrogram(gen_mel_spec[0].cpu().numpy(), f"{output_dir}/speech_edit_out.png")
-    torchaudio.save(f"{output_dir}/speech_edit_out.wav", generated_wave.squeeze(0).cpu(), target_sample_rate)
+    torchaudio.save(f"{output_dir}/speech_edit_out.wav", generated_wave, target_sample_rate)
     print(f"Generated wav: {generated_wave.shape}")

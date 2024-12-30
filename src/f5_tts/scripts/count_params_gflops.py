@@ -9,12 +9,6 @@ import torch
 import thop
 
 
-""" ~M """
-# FLOPs:  G, Params:  M
-# transformer =     UNetT(dim = 1024, depth = 24, heads = 16, ff_mult = 4)
-# FLOPs:  G, Params:  M
-transformer = DiT(dim=512, depth=12, heads=8, ff_mult=2, text_dim=512, conv_layers=4)
-
 """ ~155M """
 # transformer =     UNetT(dim = 768, depth = 20, heads = 12, ff_mult = 4)
 # transformer =     UNetT(dim = 768, depth = 20, heads = 12, ff_mult = 4, text_dim = 512, conv_layers = 4)
@@ -27,7 +21,7 @@ transformer = DiT(dim=512, depth=12, heads=8, ff_mult=2, text_dim=512, conv_laye
 # FLOPs: 622.1 G, Params: 333.2 M
 # transformer =     UNetT(dim = 1024, depth = 24, heads = 16, ff_mult = 4)
 # FLOPs: 363.4 G, Params: 335.8 M
-# transformer = DiT(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)
+transformer = DiT(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)
 
 
 model = CFM(transformer=transformer)
