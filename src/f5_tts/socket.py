@@ -10,8 +10,8 @@ import gc
 import traceback
 
 
-from infer.utils_infer import infer_batch_process, preprocess_ref_audio_text, load_vocoder, load_model
-from model.backbones.dit import DiT
+from f5_tts.infer.utils_infer import infer_batch_process, preprocess_ref_audio_text, load_vocoder, load_model
+from f5_tts.model.backbones.dit import DiT
 
 
 class TTSStreamingProcessor:
@@ -74,22 +74,12 @@ class TTSStreamingProcessor:
         for i in range(0, len(audio_chunk), chunk_size):
             chunk = audio_chunk[i : i + chunk_size]
 
-            # Check if it's the final chunk
-            if i + chunk_size >= len(audio_chunk):
-                chunk = audio_chunk[i:]
-
-            # Avoid sending empty or repeated chunks
+            # Avoid sending empty chunks
             if len(chunk) == 0:
                 break
 
             # Pack and send the audio chunk
             packed_audio = struct.pack(f"{len(chunk)}f", *chunk)
-            yield packed_audio
-
-        # Ensure that no final word is repeated by not resending partial chunks
-        if len(audio_chunk) % chunk_size != 0:
-            remaining_chunk = audio_chunk[-(len(audio_chunk) % chunk_size) :]
-            packed_audio = struct.pack(f"{len(remaining_chunk)}f", *remaining_chunk)
             yield packed_audio
 
 

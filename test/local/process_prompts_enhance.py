@@ -93,7 +93,8 @@ if __name__ == "__main__":
 
     # T1 = time.time()
     device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    enhancer = load_enhancer("/apdcephfs_qy3/share_301069248/users/yougenyuan/backup/lemanzhang/GPT-SoVITS/GPT_SoVITS/pretrained_models/enhancer_stage2", device)
+    enhancer_path = os.environ.get("F5TTS_ENHANCER_DIR", "pretrained_models/enhancer_stage2")
+    enhancer = load_enhancer(enhancer_path, device)
     enhancer.configurate_(nfe=64, solver="midpoint", lambd=0.9, tau=0.5)
     # T2 = time.time()
 

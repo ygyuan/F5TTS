@@ -10,8 +10,8 @@ from threading import Thread
 
 from cached_path import cached_path
 
-from infer.utils_infer import infer_batch_process, preprocess_ref_audio_text, load_vocoder, load_model
-from model.backbones.dit import DiT
+from f5_tts.infer.utils_infer import infer_batch_process, preprocess_ref_audio_text, load_vocoder, load_model
+from f5_tts.model.backbones.dit import DiT
 
 
 class TTSStreamingProcessor:

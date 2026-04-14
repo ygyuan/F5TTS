@@ -10,7 +10,6 @@ from torch.nn.utils.rnn import pad_sequence
 
 import jieba
 jieba.initialize()
-import time
 from pypinyin import lazy_pinyin, Style
 
 
@@ -135,7 +134,6 @@ def get_tokenizer(dataset_name, tokenizer: str = "pinyin"):
 
 # convert char to pinyin
 
-jieba.initialize()
 print("Word segmentation module jieba initialized.\n")
 
 

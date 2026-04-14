@@ -281,17 +281,19 @@ def load_dataset(
             data_dict = json.load(f)
         durations = data_dict["duration"]
         train_dataset = CustomDataset(
-            train_dataset, durations=durations, preprocessed_mel=preprocessed_mel, **mel_spec_kwargs
+            train_dataset, durations=durations, preprocessed_mel=False, **mel_spec_kwargs
         )
 
     elif dataset_type == "HFDataset":
+        from datasets import load_dataset as hf_load_dataset
+
         print(
             "Should manually modify the path of huggingface dataset to your need.\n"
             + "May also the corresponding script cuz different dataset may have different format."
         )
         pre, post = dataset_name.split("_")
         train_dataset = HFDataset(
-            load_dataset(f"{pre}/{pre}", split=f"train.{post}", cache_dir=str(files("f5_tts").joinpath("../../data"))),
+            hf_load_dataset(f"{pre}/{pre}", split=f"train.{post}", cache_dir=str(files("f5_tts").joinpath("../../data"))),
         )
 
     return train_dataset

@@ -566,7 +566,8 @@ def run_secs(args):
 def run_dnsmos(args):
     rank, test_set, ckpt_dir = args
 
-    primary_model_path = os.path.join('/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/DNS-Challenge/DNSMOS/DNSMOS', 'sig_bak_ovr.onnx')
+    dnsmos_dir = os.environ.get("F5TTS_DNSMOS_DIR", "")
+    primary_model_path = os.path.join(dnsmos_dir, 'DNSMOS', 'sig_bak_ovr.onnx')
     compute_score = ComputeScore(primary_model_path)
 
     dnsmos_list = []

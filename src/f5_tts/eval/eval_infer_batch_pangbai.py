@@ -126,9 +126,9 @@ def main():
     )
 
     # Vocoder model
-    local = True
+    local = os.environ.get("F5TTS_LOCAL_EVAL", "false").lower() == "true"
     if local:
-        vocos_local_path = "/apdcephfs_qy3/share_301069248/users/yougenyuan/tools/huggingface/vocos-mel-24khz"
+        vocos_local_path = os.environ.get("F5TTS_VOCOS_DIR", rel_path + "/checkpoints/vocos-mel-24khz")
         vocos = Vocos.from_hparams(f"{vocos_local_path}/config.yaml")
         state_dict = torch.load(f"{vocos_local_path}/pytorch_model.bin", weights_only=True, map_location=device)
         vocos.load_state_dict(state_dict)

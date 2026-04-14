@@ -1,8 +1,6 @@
 import os
 import sys
 
-sys.path.append(os.getcwd())
-
 import argparse
 import time
 from importlib.resources import files
@@ -129,9 +127,9 @@ def main():
     # Vocoder model
     local = False
     if mel_spec_type == "vocos":
-        vocoder_local_path = "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/checkpoints/charactr/vocos-mel-24khz"
+        vocoder_local_path = rel_path + "/checkpoints/charactr/vocos-mel-24khz"
     elif mel_spec_type == "bigvgan":
-        vocoder_local_path = "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/checkpoints/bigvgan_v2_24khz_100band_256x"
+        vocoder_local_path = rel_path + "/checkpoints/bigvgan_v2_24khz_100band_256x"
     vocoder = load_vocoder(vocoder_name=mel_spec_type, is_local=local, local_path=vocoder_local_path)
 
     # Tokenizer

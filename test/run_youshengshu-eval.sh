@@ -4,7 +4,7 @@ cd ${current_dir}
 #source ${current_dir}/.bashrc2
 #conda activate f5tts
 export PYTHONPATH=$current_dir/src:$current_dir/src/third_party/BigVGAN:$PYTHONPATH
-export LD_LIBRARY_PATH=/apdcephfs_qy3/share_301069248/users/yougenyuan/backup/miniconda3/envs/f5tts/lib/python3.10/site-packages/nvidia/cudnn/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=${CUDNN_LIB_PATH:-}:$LD_LIBRARY_PATH
 
 stage=1
 stop_stage=2

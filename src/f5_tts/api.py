@@ -61,20 +61,23 @@ class F5TTS:
         if model_type == "F5-TTS":
             if not ckpt_file:
                 if mel_spec_type == "vocos":
-                    ckpt_file = str(
-                        "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/ckpts/F5TTS_Base/model_1200000.safetensors"
-                    )
+                    repo_name = "F5-TTS"
+                    exp_name = "F5TTS_Base"
+                    ckpt_step = 1200000
+                    ckpt_file = str(cached_path(f"hf://SWivid/{repo_name}/{exp_name}/model_{ckpt_step}.safetensors"))
                 elif mel_spec_type == "bigvgan":
-                    ckpt_file = str(
-                        "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/ckpts/F5TTS_Base_bigvgan/model_1250000.pt"
-                    )
+                    repo_name = "F5-TTS"
+                    exp_name = "F5TTS_Base_bigvgan"
+                    ckpt_step = 1250000
+                    ckpt_file = str(cached_path(f"hf://SWivid/{repo_name}/{exp_name}/model_{ckpt_step}.pt"))
             model_cfg = dict(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)
             model_cls = DiT
         elif model_type == "E2-TTS":
             if not ckpt_file:
-                ckpt_file = str(
-                    "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/ckpts/E2TTS_Base/model_1200000.safetensors"
-                )
+                repo_name = "E2-TTS"
+                exp_name = "E2TTS_Base"
+                ckpt_step = 1200000
+                ckpt_file = str(cached_path(f"hf://SWivid/{repo_name}/{exp_name}/model_{ckpt_step}.safetensors"))
             model_cfg = dict(dim=1024, depth=24, heads=16, ff_mult=4)
             model_cls = UNetT
         else:

@@ -86,10 +86,11 @@ class ComputeScore:
         return clip_dict
 
 def main(args):
+    dnsmos_dir = os.environ.get("F5TTS_DNSMOS_DIR", "")
     if args.personalized_MOS:
-        primary_model_path = os.path.join('/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/DNS-Challenge/DNSMOS/pDNSMOS', 'sig_bak_ovr.onnx')
+        primary_model_path = os.path.join(dnsmos_dir, 'pDNSMOS', 'sig_bak_ovr.onnx')
     else:
-        primary_model_path = os.path.join('/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/DNS-Challenge/DNSMOS/DNSMOS', 'sig_bak_ovr.onnx')
+        primary_model_path = os.path.join(dnsmos_dir, 'DNSMOS', 'sig_bak_ovr.onnx')
     compute_score = ComputeScore(primary_model_path)
 
     rows = []

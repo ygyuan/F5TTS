@@ -37,16 +37,16 @@ gen_wav_dir = sys.argv[4]  # generated wavs
 gpus=[0]
 test_set = get_pangbai_test(metalst, gen_wav_dir, gpus)
 
-local = True
+local = os.environ.get("F5TTS_LOCAL_EVAL", "false").lower() == "true"
 if local:  # use local custom checkpoint dir
     if lang == "zh":
-        asr_ckpt_dir = "/apdcephfs_qy3/share_301069248/users/yougenyuan/tools/huggingface/funasr"  # paraformer-zh dir under funasr
+        asr_ckpt_dir = os.environ.get("F5TTS_ASR_ZH_DIR", "")  # paraformer-zh dir under funasr
     elif lang == "en":
-        asr_ckpt_dir = "/apdcephfs_qy3/share_301069248/users/yougenyuan/tools/huggingface/faster-whisper-large-v3"
+        asr_ckpt_dir = os.environ.get("F5TTS_ASR_EN_DIR", "")
 else:
     asr_ckpt_dir = ""  # auto download to cache dir
 
-wavlm_ckpt_dir = "/apdcephfs_qy3/share_301069248/users/yougenyuan/tools/huggingface/UniSpeech/wavlm_large_finetune.pth"
+wavlm_ckpt_dir = os.environ.get("F5TTS_WAVLM_DIR", "")
 
 
 # --------------------------- WER ---------------------------

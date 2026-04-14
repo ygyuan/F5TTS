@@ -5,7 +5,6 @@ import re
 from importlib.resources import files
 from pathlib import Path
 import time
-import pdb
 
 import numpy as np
 import soundfile as sf
@@ -96,9 +95,9 @@ fix_duration = None
 
 # spectrogram_path = Path(output_dir) / "infer_cli_out.png"
 if args.vocoder_name == "vocos":
-    vocoder_local_path = "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/checkpoints/vocos-mel-24khz"
+    vocoder_local_path = "../checkpoints/vocos-mel-24khz"
 elif args.vocoder_name == "bigvgan":
-    vocoder_local_path = "/apdcephfs_qy3/share_301069248/users/yougenyuan/software/github/F5-TTS/checkpoints/bigvgan_v2_24khz_100band_256x"
+    vocoder_local_path = "../checkpoints/bigvgan_v2_24khz_100band_256x"
 mel_spec_type = args.vocoder_name
 
 vocoder = load_vocoder(vocoder_name=mel_spec_type, is_local=True, local_path=vocoder_local_path)

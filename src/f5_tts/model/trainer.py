@@ -19,7 +19,7 @@ from f5_tts.model.dataset import DynamicBatchSampler, collate_fn
 from f5_tts.model.utils import default, exists
 
 from torch.utils.tensorboard import SummaryWriter
-import bitsandbytes as bnb
+
 # trainer
 
 
@@ -122,6 +122,7 @@ class Trainer:
         self.duration_predictor = duration_predictor
 
         if bnb_optimizer:
+            import bitsandbytes as bnb
 
             self.optimizer = bnb.optim.AdamW8bit(model.parameters(), lr=learning_rate)
         else:
